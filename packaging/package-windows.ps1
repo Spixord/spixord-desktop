@@ -3,7 +3,7 @@
 # Paths:      -OcctToolDir/-DllDirs, else SPIXORD_OCCT_TOOL_DIR/SPIXORD_DLL_DIRS (';'-separated,
 #             for CI), else packaging\paths.local.psd1 (gitignored).
 param(
-    [ValidateSet("local", "prod")][string]$Profile = "local",
+    [Alias("Profile")][ValidateSet("local","prod")]$BuildProfile = "local",
     [string]$OcctToolDir,
     [string[]]$DllDirs
 )
@@ -17,10 +17,10 @@ function Assert-LastExit($step) {
     if ($LASTEXITCODE -ne 0) { throw "$step failed with exit code $LASTEXITCODE" }
 }
 
-$settings = Import-PowerShellDataFile (Join-Path $PSScriptRoot "profiles\$Profile.psd1")
+$settings = Import-PowerShellDataFile (Join-Path $PSScriptRoot "profiles\$BuildProfile.psd1")
 foreach ($name in "AuthUrl", "AllowedOrigins") {
     if (-not $settings[$name] -or $settings[$name] -like "REPLACE_ME*") {
-        throw "Set $name in packaging\profiles\$Profile.psd1"
+        throw "Set $name in packaging\profiles\$BuildProfile.psd1"
     }
 }
 
@@ -87,7 +87,7 @@ try {
     & $makensis "/DVERSION=$version" "/DSTAGE=$stage" "/DOUTFILE=$setup" "packaging\installer.nsi"
     Assert-LastExit "makensis"
 
-    Write-Host "Profile: $Profile   Auth: $($settings.AuthUrl)"
+    Write-Host "Profile: $BuildProfile   Auth: $($settings.AuthUrl)"
     Write-Host "Installer: $setup"
     Write-Host "SHA256: $((Get-FileHash $setup -Algorithm SHA256).Hash)"
 }
