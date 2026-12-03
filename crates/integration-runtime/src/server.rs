@@ -121,10 +121,10 @@ async fn health(State(state): State<AppState>, headers: HeaderMap) -> Response<B
     }
 
     // Command-line health checks have no Origin. Browser callers must be allowlisted.
-    if let Some(origin) = headers.get(ORIGIN).and_then(|value| value.to_str().ok()) {
-        if !state.config.allowed_origins.contains(origin) {
-            return (StatusCode::FORBIDDEN, "origin not allowed").into_response();
-        }
+    if let Some(origin) = headers.get(ORIGIN).and_then(|value| value.to_str().ok())
+        && !state.config.allowed_origins.contains(origin)
+    {
+        return (StatusCode::FORBIDDEN, "origin not allowed").into_response();
     }
 
     Json(HealthResponse {

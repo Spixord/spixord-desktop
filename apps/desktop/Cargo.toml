@@ -7,7 +7,7 @@ license.workspace = true
 [dependencies]
 anyhow.workspace = true
 tokio.workspace = true
-integration-runtime = { path = "../../crates/integration-runtime" }
+integration-runtime = { path = "../../crates/integration-runtime", version = "0.1.0" }
 slint = { version = "1.19", default-features = false, features = [
     "std",
     "compat-1-2",

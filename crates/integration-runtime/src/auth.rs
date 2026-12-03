@@ -106,10 +106,10 @@ impl AuthClient {
     async fn access_token(&self) -> Result<String> {
         // The lock is held across the refresh: concurrent refreshes would burn the rotated token.
         let mut tokens = self.tokens.lock().await;
-        if let Some(current) = tokens.as_ref() {
-            if current.expires_at > Instant::now() + EXPIRY_MARGIN {
-                return Ok(current.access.clone());
-            }
+        if let Some(current) = tokens.as_ref()
+            && current.expires_at > Instant::now() + EXPIRY_MARGIN
+        {
+            return Ok(current.access.clone());
         }
         if !self.refresh(&mut tokens).await? {
             bail!("signed out");
