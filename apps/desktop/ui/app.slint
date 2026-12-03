@@ -1,0 +1,170 @@
+import { AboutSlint, Button, LineEdit, Palette, TabWidget, VerticalBox, ListView, ProgressIndicator } from "std-widgets.slint";
+
+export enum AuthState { starting, signed-out, waiting, signed-in }
+
+export struct JobRow {
+    tool: string,
+    status: string,
+    detail: string,
+    running: bool,
+    failed: bool,
+}
+
+export component AppWindow inherits Window {
+    in property <AuthState> auth-state;
+    in property <string> account;
+    in property <string> sign-in-url;
+    in property <string> message;
+    in property <string> endpoint;
+    in property <string> tools;
+    in property <string> version;
+    in property <[JobRow]> jobs;
+
+    callback sign-in();
+    callback cancel-sign-in();
+    callback sign-out();
+
+    title: "Spixord Desktop";
+    icon: @image-url("../assets/icon.png");
+    preferred-width: 440px;
+    preferred-height: 360px;
+
+    TabWidget {
+        Tab {
+            title: "Status";
+
+            VerticalBox {
+                alignment: start;
+
+                if root.auth-state == AuthState.starting && root.message == "": Text {
+                    text: "Restoring session...";
+                }
+
+                if root.auth-state == AuthState.signed-out: Text {
+                    text: "Sign in to connect Artemis to this computer.";
+                    wrap: word-wrap;
+                }
+                if root.auth-state == AuthState.signed-out: Button {
+                    text: "Sign in";
+                    primary: true;
+                    clicked => { root.sign-in(); }
+                }
+
+                if root.auth-state == AuthState.waiting: Text {
+                    text: "Finish signing in in your browser. If it did not open, copy this address:";
+                    wrap: word-wrap;
+                }
+                if root.auth-state == AuthState.waiting: LineEdit {
+                    text: root.sign-in-url;
+                    read-only: true;
+                }
+                if root.auth-state == AuthState.waiting: Button {
+                    text: "Cancel";
+                    clicked => { root.cancel-sign-in(); }
+                }
+
+                if root.auth-state == AuthState.signed-in: Text {
+                    text: "Signed in as " + root.account;
+                    wrap: word-wrap;
+                }
+                if root.auth-state == AuthState.signed-in: Button {
+                    text: "Sign out";
+                    clicked => { root.sign-out(); }
+                }
+
+                if root.message != "": Text {
+                    text: root.message;
+                    color: #d13438;
+                    wrap: word-wrap;
+                }
+
+                Rectangle {
+                    height: 1px;
+                    background: Palette.border;
+                }
+                Text {
+                    text: "Runtime: " + root.endpoint;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: "Tools: " + root.tools;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        
+        Tab {
+                    title: "Jobs";
+        
+                    VerticalBox {
+                        alignment: start;
+        
+                        if root.jobs.length == 0: Text {
+                            text: "No jobs yet. Jobs from Artemis appear here.";
+                            wrap: word-wrap;
+                        }
+        
+                        ListView {
+                            for job in root.jobs: VerticalLayout {
+                                padding-bottom: 8px;
+                                spacing: 2px;
+        
+                                HorizontalLayout {
+                                    Text {
+                                        text: job.tool;
+                                        font-weight: 700;
+                                        horizontal-stretch: 1;
+                                    }
+                                    Text {
+                                        text: job.status;
+                                        color: job.failed ? #d13438 : Palette.foreground;
+                                    }
+                                }
+                                if job.running: ProgressIndicator {
+                                    indeterminate: true;
+                                }
+                                Text {
+                                    text: job.detail;
+                                    color: Palette.foreground.with-alpha(0.7);
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+        // Slint's royalty-free license requires AboutSlint (or the web badge).
+        Tab {
+            title: "About";
+
+            VerticalBox {
+                alignment: start;
+
+                Text {
+                    text: "Spixord Desktop " + root.version;
+                }
+                AboutSlint { }
+            }
+        }
+    }
+}
+
+export component AppTray inherits SystemTrayIcon {
+    callback open();
+    callback quit();
+
+    icon: @image-url("../assets/icon.png");
+    tooltip: "Spixord Desktop";
+    clicked => { root.open(); }
+
+    Menu {
+        MenuItem {
+            title: "Open Spixord";
+            activated => { root.open(); }
+        }
+        MenuItem {
+            title: "Quit";
+            activated => { root.quit(); }
+        }
+    }
+}

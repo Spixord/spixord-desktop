@@ -1,0 +1,25 @@
+[package]
+name = "spixord-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+tokio.workspace = true
+integration-runtime = { path = "../../crates/integration-runtime" }
+slint = { version = "1.19", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-software",
+    "system-tray",
+    "accessibility",
+] }
+
+[lints]
+workspace = true
+
+[build-dependencies]
+slint-build = "1.19"
+winresource = "0.1"

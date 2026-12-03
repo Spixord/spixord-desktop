@@ -1,1 +1,4 @@
+/dist
 /target
+/tools.json
+/packaging/paths.local.psd1

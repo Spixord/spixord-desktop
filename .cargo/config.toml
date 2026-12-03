@@ -1,0 +1,7 @@
+# Link the C runtime statically so Spixord.exe needs no VC++ redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[alias]
+lint = "clippy --workspace --all-targets --locked -- -D warnings"
+t = "nextest run --workspace --locked"

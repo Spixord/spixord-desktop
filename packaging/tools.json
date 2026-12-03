@@ -1,0 +1,12 @@
+{
+  "tools": [
+    {
+      "id": "occt.step_to_xbf",
+      "program": "tools/occt-step-translate.exe",
+      "args": ["{in}", "{out}"],
+      "input_name": "input.step",
+      "output_name": "output.xbf",
+      "timeout_secs": 600
+    }
+  ]
+}

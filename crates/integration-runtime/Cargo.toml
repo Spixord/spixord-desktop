@@ -1,0 +1,23 @@
+[package]
+name = "integration-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures-util.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+reqwest.workspace = true
+sha2.workspace = true
+base64.workspace = true
+keyring.workspace = true
+open.workspace = true
+integration-protocol = { path = "../integration-protocol" }
+
+[lints]
+workspace = true
